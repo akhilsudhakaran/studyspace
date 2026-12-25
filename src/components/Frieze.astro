@@ -1,0 +1,7 @@
+---
+import Block from "./Block.astro";
+// A band of blocks under a page heading. Each page passes its own seed.
+const { seed = 0, n = 16 } = Astro.props as { seed?: number; n?: number };
+const heights = [38, 72, 54, 100, 46, 84, 30, 62, 92, 50, 76, 40, 66, 96, 58, 80];
+---
+<div class="frieze" style={`--n:${n}`}><div>{Array.from({ length: n }, (_, i) => <Block seed={i + seed} style={`--i:${i};--h:${heights[(i * 5 + seed) % heights.length]}`} />)}</div></div>

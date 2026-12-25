@@ -1,0 +1,29 @@
+---
+import Icon from "./Icon.astro";
+import { classes, site } from "../data/site";
+import { programmes } from "../data/programmes";
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || "";
+---
+<form class="form" id="enquire" data-enquiry data-endpoint={endpoint} data-whatsapp={site.whatsapp.number} data-email={site.email}>
+  <label class="field">Student’s name<input name="student" autocomplete="off" required /></label>
+  <label class="field">Parent’s contact number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9+ \-]{8,16}" title="A phone number, digits only" required /></label>
+  <label class="field">Class
+    <select name="class" required><option value="">Choose a class</option>{classes.map((c) => <option value={c.value}>{c.label}</option>)}</select>
+  </label>
+  <label class="field">Course
+    <select name="course"><option value="">Not sure yet</option>{programmes.map((p) => <option value={p.id}>{p.name}</option>)}</select>
+  </label>
+  <label class="field">Place<input name="place" autocomplete="address-level2" /></label>
+  <label class="field"><span>Email <small>(optional)</small></span><input name="email" type="email" autocomplete="email" /></label>
+  <label class="field wide"><span>Your message <small>(optional)</small></span><textarea name="message" rows="4"></textarea></label>
+  <label class="sr" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+  <div class="row wide">
+    {endpoint
+      ? <button class="btn" type="submit" value="send">Send enquiry <Icon name="arrow" /></button>
+      : <button class="btn" type="submit" value="whatsapp"><Icon name="whatsapp" /> Send on WhatsApp</button>}
+    {endpoint && <button class="btn ghost" type="submit" value="whatsapp"><Icon name="whatsapp" /> Send on WhatsApp</button>}
+    <button class="btn ghost" type="submit" value="email"><Icon name="mail" /> Send by email</button>
+  </div>
+  <p class="form-status wide" role="status"></p>
+  <noscript><p class="wide">Please WhatsApp us on <a href={site.whatsapp.href}>{site.whatsapp.label}</a> or email <a href={`mailto:${site.email}`}>{site.email}</a>.</p></noscript>
+</form>

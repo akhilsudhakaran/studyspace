@@ -1,19 +1,12 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig } from "astro/config";
+import sitemap from "@astrojs/sitemap";
 
-// https://astro.build/config
-import tailwind from "@astrojs/tailwind";
-import Unfonts from 'unplugin-fonts/astro'
-
-// https://astro.build/config
 export default defineConfig({
-  integrations: [
-    tailwind(),
-    Unfonts({
-      google: {
-        families: [
-          'Inter',
-        ],
-      },
-    })
-  ]
+  site: "https://mystudyspace.org",
+  trailingSlash: "always",
+  build: { format: "directory" },
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
+  integrations: [sitemap({ filter: (page) => !page.includes("/404") })],
+  // Keep every script in its own file so the security policy can stay strict.
+  vite: { build: { assetsInlineLimit: 0 } },
 });

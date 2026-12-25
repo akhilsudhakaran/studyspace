@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Enquiry from "../components/Enquiry.astro";
+import Icon from "../components/Icon.astro";
+import { site } from "../data/site";
+---
+<Base title="Contact Us - Online Tuition Kerala | Get Academic Support Today" description="Contact Study Space, Kochi, for online tuition in Kerala. Call +91 98950 23504, WhatsApp +91 97462 34956 or send an enquiry. Open 9 AM to 5 PM, Monday to Saturday.">
+  <PageHead title="Contact us" seed={14} />
+  <section class="section"><div class="wrap split top-align">
+    <div><h2>Get in touch with us</h2>
+      <ul class="contact-list">
+        {["Cochin", "Trivandrum"].map((city) => <li><h3>{city}</h3><a href={site.phone.href}><Icon name="phone" />{site.phone.label}</a><br /><a href={site.whatsapp.href}><Icon name="whatsapp" />{site.whatsapp.label}</a>{city === "Cochin" && <><br /><a href={site.mapLink}><Icon name="pin" />{site.address}</a></>}</li>)}
+        <li><a href={`mailto:${site.email}`}><Icon name="mail" />{site.email}</a><p><Icon name="clock" />{site.hours}</p></li>
+      </ul>
+    </div>
+    <Enquiry />
+  </div></section>
+  <section class="map" aria-label="Map"><button class="btn" type="button" data-map={site.mapEmbed}><Icon name="pin" /> Show the map</button></section>
+</Base>

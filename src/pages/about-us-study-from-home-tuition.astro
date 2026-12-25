@@ -1,0 +1,24 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import { about, people, reasons } from "../data/content";
+import { contactHref } from "../data/site";
+import wave from "../assets/site/online-wave.webp";
+import notes from "../assets/site/online-notes.webp";
+const why = ["Personalized Learning", "Expert Faculty", "Flexible Online Classes", "Supportive Environment"].map((t) => reasons.find((r) => r.title === t)!);
+---
+<Base title="About Us - Best Online Tuition in Kerala for School Students" description="Learn about the best online tuition in Kerala. We provide personalized learning, CBSE & ICSE tuition, and academic support through expert teaching classes online for students.">
+  <PageHead title="About us" lede="Bridging the gap between knowledge and success, online and offline." seed={3} />
+  <section class="section"><div class="wrap split">
+    <figure class="pair"><Image src={wave} alt="A student waving to the tutor in an online class" class="shape-arch" widths={[330, 460]} sizes="(max-width: 48rem) 66vw, 30vw" /><Image src={notes} alt="A student with headphones taking notes during an online lesson" widths={[260, 460]} sizes="(max-width: 48rem) 48vw, 22vw" /></figure>
+    <div class="stack"><h2>Who we are</h2>{about.who.map((p) => <p>{p}</p>)}<div class="stats">{about.stats.map((s) => <p><b>{s.value}</b>{s.label}</p>)}</div></div>
+  </div></section>
+  <section class="mv"><div class="stack"><h2>Mission</h2>{about.mission.map((p) => <p>{p}</p>)}</div><div class="stack"><h2>Vision</h2>{about.vision.map((p) => <p>{p}</p>)}</div></section>
+  <section class="section"><div class="wrap"><h2 class="slide">Why choose us?</h2><div class="grid2">{why.map((r) => <div><h3>{r.title}</h3><p>{r.brief}</p></div>)}</div></div></section>
+  <section class="section why"><div class="wrap"><h2 class="slide">Our core areas</h2><div class="grid2">{about.core.map(([t, d]) => <div><h3>{t}</h3><p>{d}</p></div>)}</div></div></section>
+  <section class="section"><div class="wrap split top-align">
+    <div class="stack"><h2>Meet the professionals</h2><p>{about.team}</p><p><a class="btn" href={contactHref}>Talk to us</a></p></div>
+    <ul class="people">{people.map((p, i) => <li><Image src={p.photo} alt={`Portrait of ${p.name}`} class={i ? "shape-quarter" : "shape-arch"} widths={[240, 361]} sizes="(max-width: 48rem) 44vw, 20vw" /><h3>{p.name}</h3><p><b>{p.role}</b><br />{p.study}</p></li>)}</ul>
+  </div></section>
+</Base>

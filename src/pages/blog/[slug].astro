@@ -1,0 +1,42 @@
+---
+import { getImage, Image } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import PostCard from "../../components/PostCard.astro";
+import Icon from "../../components/Icon.astro";
+import { allPosts, formatDate, postHref, readingTime, related, termName } from "../../data/posts";
+import { site, blogHref, contactHref } from "../../data/site";
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, more: related(post, posts) } }));
+}
+const { post, more } = Astro.props;
+const { Content } = await render(post);
+const { data } = post;
+const og = await getImage({ src: data.image, width: 1200, height: 800, fit: "cover", format: "jpg", quality: 78 });
+const url = site.url + postHref(post);
+const schema = [
+  { "@type": "BlogPosting", headline: data.title, description: data.description, image: site.url + og.src, datePublished: data.date.toISOString(), dateModified: (data.updated ?? data.date).toISOString(), mainEntityOfPage: url, author: { "@id": `${site.url}/#organization` }, publisher: { "@id": `${site.url}/#organization` } },
+  { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ["Blog", blogHref], [data.title, postHref(post)]].map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: site.url + p })) },
+];
+---
+<Base title={`${data.title} | Study Space`} description={data.description} image={og.src} type="article" schema={schema}>
+  <article data-pagefind-body>
+    <header class="wrap post-head">
+      <p class="crumbs" data-pagefind-ignore><a href={blogHref}>Blog</a></p>
+      <h1>{data.title}</h1>
+      <p class="post-meta" data-pagefind-ignore><time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time><span>{readingTime(post.body)} min read</span></p>
+    </header>
+    <div class="wrap post">
+      <div>
+        <Image src={data.image} alt="" widths={[480, 800, 1200]} sizes="(max-width: 68rem) 92vw, 46rem" class="post-img" loading="eager" fetchpriority="high" />
+        <div class="prose"><Content /></div>
+        <footer class="post-foot" data-pagefind-ignore>
+          <nav class="terms" aria-label="Filed under">{data.categories.map((c) => <a href={`/blog/category/${c}/`}>{termName(c)}</a>)}{data.tags.map((t) => <a href={`/blog/tag/${t}/`}>{termName(t)}</a>)}</nav>
+        </footer>
+      </div>
+      <aside class="aside" data-pagefind-ignore><h2 style="font-size:1.75rem">Find the right tuition</h2><p>Daily support, small groups or one-on-one classes, for CBSE, ICSE and State Board students.</p><a class="btn" href={contactHref}>Enquire now</a><a class="btn ghost" href={site.whatsapp.href}><Icon name="whatsapp" /> WhatsApp us</a><a href="/pricing/">See the fees</a></aside>
+    </div>
+  </article>
+  <section class="section why"><div class="wrap"><div class="head-row"><h2>Keep reading</h2></div><div class="cards">{more.map((p) => <PostCard post={p} />)}</div></div></section>
+</Base>

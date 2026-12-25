@@ -1,0 +1,8 @@
+---
+import Frieze from "./Frieze.astro";
+const { title, lede, seed } = Astro.props as { title: string; lede?: string; seed: number };
+---
+<header class="page-head">
+  <div class="wrap"><h1>{title}</h1>{lede && <p class="lede">{lede}</p>}<slot /></div>
+  <Frieze seed={seed} />
+</header>

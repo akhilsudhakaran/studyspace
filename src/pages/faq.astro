@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import { faqs } from "../data/content";
+import { contactHref } from "../data/site";
+const schema = [{ "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
+---
+<Base title="Questions Parents Ask | My Study Space" description="Classes, boards, subjects, fees, group sizes and how to enrol: short answers about online tuition at Study Space, Kochi." schema={schema}>
+  <PageHead title="Questions parents ask" seed={1} />
+  <section class="section"><div class="wrap"><dl class="faq">{faqs.map(([q, a]) => <div><dt>{q}</dt><dd>{a}</dd></div>)}</dl><p style="margin-top:4rem"><a class="btn" href={contactHref}>Ask something else</a></p></div></section>
+</Base>

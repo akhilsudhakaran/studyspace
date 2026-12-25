@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Programmes from "../components/Programmes.astro";
+import Fees from "../components/Fees.astro";
+---
+<Base title="Online Tuition Services Kerala - Best Tuition Classes for Students" description="Explore the best online tuition services in Kerala offering CBSE & ICSE tuition, personalized learning, and academic support. Join expert teaching classes online and study from home">
+  <PageHead title="Our services" lede="Three ways to learn: every day, in a small group, or one to one." seed={6} />
+  <section class="wrap"><Programmes copy="services" /></section>
+  <section class="section why"><div class="wrap"><div class="head-row"><h2 class="slide">Our pricing</h2></div><Fees /></div></section>
+</Base>

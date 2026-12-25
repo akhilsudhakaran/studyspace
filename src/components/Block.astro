@@ -1,0 +1,14 @@
+---
+// One piece of the building kit. `seed` picks the shape, colour and pattern, so a row of
+// blocks is always the same on every build.
+interface Props { seed: number; style?: string }
+const { seed, style = "" } = Astro.props;
+const shapes = ["dome", "gable", "fold", "quarter", "flat", "step", "notch", "quarter-r"];
+const looks: [string, string, string?][] = [
+  ["c1", ""], ["c2", "dots", "c3"], ["c4", ""], ["c5", "bars", "c4"], ["c3", ""],
+  ["c6", "check", "c7"], ["c2", ""], ["c1", "pin", "c6"], ["c5", ""], ["c4", "dots", "c2"], ["c3", "bars", "c5"],
+];
+const s = shapes[seed % shapes.length];
+const [fill, pattern, mix] = looks[(seed * 3 + 1) % looks.length];
+---
+<span class:list={["block", `s-${s}`, pattern && `p-${pattern}`]} style={`--fill:var(--${fill});--mix:var(--${mix ?? "ink"});${style}`} aria-hidden="true"></span>

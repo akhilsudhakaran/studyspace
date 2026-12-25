@@ -1,0 +1,54 @@
+---
+import "../styles/site.css";
+import anybody from "../fonts/anybody.woff2?url";
+import hanken from "../fonts/hanken.woff2?url";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { site } from "../data/site";
+interface Props { title: string; description: string; image?: string; type?: "website" | "article"; schema?: object[]; noindex?: boolean }
+const { title, description, image = "/og.png", type = "website", schema = [], noindex = false } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const home = Astro.url.pathname === "/";
+const org = {
+  "@type": ["EducationalOrganization", "LocalBusiness"], "@id": `${site.url}/#organization`, name: site.name, alternateName: "My Study Space",
+  url: site.url + "/", logo: `${site.url}/icon-512.png`, image: `${site.url}/og.png`, slogan: site.tagline, email: site.email, telephone: "+919895023504",
+  address: { "@type": "PostalAddress", streetAddress: "Vasanth Nagar Rd, Kaloor", addressLocality: "Kochi", addressRegion: "Kerala", addressCountry: "IN" },
+  areaServed: "Kerala", openingHours: "Mo-Sa 09:00-17:00", priceRange: "₹350–₹4500", sameAs: site.social.map((s) => s.href),
+};
+const graph = { "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url + "/", name: site.name, description: site.strapline, inLanguage: "en-IN", publisher: { "@id": org["@id"] } }, ...schema] };
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <script is:inline>(()=>{let t;try{t=localStorage.getItem("theme")}catch{}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"blackboard":"sky")})()</script>
+    <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={hanken} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title="Study Space blog" href="/feed.xml" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {home && site.verification.map((v) => <meta name="google-site-verification" content={v} />)}
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, "\\u003c")} />
+  </head>
+  <body data-ga={site.analyticsId}>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <script>import "../scripts/site.ts";</script>
+  </body>
+</html>

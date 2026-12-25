@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Fees from "../components/Fees.astro";
+import Icon from "../components/Icon.astro";
+import { contactHref, site } from "../data/site";
+---
+<Base title="Online Tuition Fees in Kerala | My Study Space" description="Fees at Study Space: Daily School Support from ₹3000 a month, Special Group Tuition ₹1500 per student, One-on-One Tuition ₹350 per hour for each subject.">
+  <PageHead title="Our pricing" lede="What each programme costs and what you get for it." seed={12} />
+  <section class="section"><div class="wrap"><h2 class="sr">Programmes and fees</h2><Fees /></div></section>
+  <section class="section why"><div class="wrap stack"><h2>Not sure which one fits?</h2><p class="lede">Tell us your child’s class and we will suggest a programme.</p><div class="row"><a class="btn" href={contactHref}>Enquire now <Icon name="arrow" /></a><a class="btn ghost" href={site.whatsapp.href}><Icon name="whatsapp" /> WhatsApp us</a></div></div></section>
+</Base>

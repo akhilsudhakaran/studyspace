@@ -1,0 +1,24 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import PageHead from "../../components/PageHead.astro";
+import PostList from "../../components/PostList.astro";
+import Icon from "../../components/Icon.astro";
+import { allPosts, terms, termName, PER_PAGE } from "../../data/posts";
+export const getStaticPaths = (async ({ paginate }) => paginate(await allPosts(), { pageSize: PER_PAGE + 1 })) satisfies GetStaticPaths;
+const { page } = Astro.props;
+const cats = terms(await allPosts(), "categories");
+const n = page.currentPage;
+---
+<Base title={n > 1 ? `Online Tuition Kerala | My Study Space Blog, page ${n}` : "Online Tuition Kerala | My Study Space Blog"} description="Explore My Study Space blogs for online tuition in Kerala, study tips, exam preparation, and learning resources for CBSE & ICSE students.">
+  <PageHead title="Blog" lede="Study tips, exam preparation and advice for parents." seed={2} />
+  <section class="section"><div class="wrap">
+    <div class="blog-tools">
+      <search class="searchbox"><Icon name="search" /><input type="search" data-search aria-label="Search the articles" placeholder="Search: class 10, maths, ICSE" autocomplete="off" /></search>
+      <p data-count role="status"></p>
+      <ul class="results" data-results></ul>
+      <nav class="terms" aria-label="Topics">{cats.map(([slug, list]) => <a href={`/blog/category/${slug}/`}>{termName(slug)} ({list.length})</a>)}</nav>
+    </div>
+    <PostList page={page} lead />
+  </div></section>
+</Base>

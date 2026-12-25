@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Programmes from "../components/Programmes.astro";
+import Enquiry from "../components/Enquiry.astro";
+---
+<Base title="Online Platform for Learning | My Study Space" description="Discover an online platform for learning with expert tutors, interactive classes, flexible study options, and personalised academic support.">
+  <PageHead title="Our courses" lede="Choose your favourite course, then register below." seed={9} />
+  <section class="wrap"><Programmes copy="courses" /></section>
+  <section class="section join"><div class="wrap split top-align"><div class="stack"><h2>Register for a course</h2><p class="lede">Fill this in once. We will get back to you with timings and a tutor.</p></div><Enquiry /></div></section>
+</Base>

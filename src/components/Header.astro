@@ -1,0 +1,31 @@
+---
+import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+import { nav, contactHref, site } from "../data/site";
+import { themes } from "../data/themes";
+const path = Astro.url.pathname;
+const here = (href: string) => (path === href || (href === "/online-tuition-in-kerala/" && (path.startsWith("/blog/") || path.startsWith(href))) ? "page" : undefined);
+---
+<a class="btn skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="home" href="/" aria-label="Study Space, home"><Logo /></a>
+    <nav class="links" aria-label="Main">{nav.map((n) => <a href={n.href} aria-current={here(n.href)}>{n.label}</a>)}</nav>
+    <button class="tool" type="button" popovertarget="themes" aria-label="Choose a theme"><span class="chips" aria-hidden="true"><i></i><i></i><i></i></span><span class="label">Theme</span></button>
+    <button class="tool menu-btn" type="button" popovertarget="menu" aria-label="Open the menu"><Icon name="menu" /></button>
+    <a class="btn cta" href={contactHref}>Enquire now</a>
+  </div>
+</header>
+<form class="themes" id="themes" popover>
+  <fieldset>
+    <legend>Pick a theme</legend>
+    {themes.map((t) => (
+      <label><input class="sr" type="radio" name="theme" value={t.id} /><span class="sw" aria-hidden="true">{t.swatch.map((c) => <i style={`background:${c}`}></i>)}</span>{t.name}</label>
+    ))}
+  </fieldset>
+</form>
+<div class="drawer" id="menu" popover>
+  <button class="tool close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu"><Icon name="close" /></button>
+  <nav aria-label="Menu"><a href="/">Home</a>{nav.map((n) => <a href={n.href} aria-current={here(n.href)}>{n.label}</a>)}<a href="/faq/">Questions</a></nav>
+  <div class="row"><a class="btn" href={site.whatsapp.href}><Icon name="whatsapp" /> WhatsApp</a><a class="btn ghost" href={site.phone.href}><Icon name="phone" /> Call</a></div>
+</div>

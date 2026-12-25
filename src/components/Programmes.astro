@@ -1,0 +1,25 @@
+---
+import { Image } from "astro:assets";
+import Block from "./Block.astro";
+import { programmes } from "../data/programmes";
+import { contactHref } from "../data/site";
+const { copy } = Astro.props as { copy: "home" | "services" | "courses" };
+const frames = ["shape-arch", "shape-quarter", "shape-fold"];
+const seeds = { home: [5, 9, 6], services: [2, 8, 3], courses: [7, 1, 10] }[copy];
+const H = copy === "home" ? "h3" : "h2";
+---
+{programmes.map((p, i) => (
+  <article class="prog" id={p.id}>
+    <figure class="wipe">
+      <Image src={p.images[copy]} alt="" widths={[360, 560, 740]} sizes="(max-width: 48rem) 80vw, 36vw" class={frames[i]} />
+      <Block seed={seeds[i]} />
+    </figure>
+    <div class="stack">
+      <H>{p.name}</H>
+      <p class="short">{p.short}</p>
+      {(copy === "home" ? [p.home] : p[copy]).map((t) => <p>{t}</p>)}
+      {copy !== "courses" && <dl class="facts">{p.facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>}
+      <p><a class="btn ghost" href={copy === "home" ? `/online-tuition-services-kerala/#${p.id}` : copy === "courses" ? `?course=${p.id}#enquire` : `${contactHref}?course=${p.id}#enquire`}>{copy === "home" ? `Explore ${p.name}` : `Register for ${p.name}`}</a></p>
+    </div>
+  </article>
+))}

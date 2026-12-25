@@ -1,0 +1,15 @@
+---
+import PostCard from "./PostCard.astro";
+import type { Page } from "astro";
+import type { Post } from "../data/posts";
+const { page, lead = false } = Astro.props as { page: Page<Post>; lead?: boolean };
+const base = page.url.current.replace(/\d+\/?$/, "");
+const showLead = lead && page.currentPage === 1;
+const list = showLead ? page.data.slice(1) : page.data;
+---
+{showLead && <PostCard post={page.data[0]} lead />}
+<h2 class="sr">Articles</h2>
+<div class="cards">{list.map((p) => <PostCard post={p} />)}</div>
+{page.lastPage > 1 && (
+  <nav class="pager" aria-label="Pages">{Array.from({ length: page.lastPage }, (_, i) => <a href={i ? `${base}${i + 1}/` : base} aria-current={i + 1 === page.currentPage ? "page" : undefined} aria-label={`Page ${i + 1}`}>{i + 1}</a>)}</nav>
+)}

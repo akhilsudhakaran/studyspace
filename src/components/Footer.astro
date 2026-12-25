@@ -1,0 +1,29 @@
+---
+import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+import { nav, site } from "../data/site";
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <Logo />
+        <p class="big">Transform your child’s learning journey with Study Space today</p>
+        <address>
+          <a href={site.mapLink}><Icon name="pin" />{site.address}</a>
+          <a href={`mailto:${site.email}`}><Icon name="mail" />{site.email}</a>
+          <a href={site.phone.href}><Icon name="phone" />{site.phone.label}</a>
+          <a href={site.whatsapp.href}><Icon name="whatsapp" />{site.whatsapp.label}</a>
+        </address>
+      </div>
+      <nav aria-labelledby="f1"><h2 id="f1">Quick links</h2><ul class="list">{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}<li><a href="/faq/">Questions</a></li></ul></nav>
+      <div><h2>Useful links</h2><ul class="list">{site.usefulLinks.map((l) => <li><a href={l.href} rel="noopener">{l.name}</a></li>)}</ul></div>
+      <div>
+        <h2>Follow us</h2><ul class="list">{site.social.map((l) => <li><a href={l.href} rel="noopener me"><Icon name={l.icon} />{l.name}</a></li>)}</ul>
+        <h2 style="margin-top:1.75rem">Work hours</h2><p>{site.hours}</p>
+      </div>
+    </div>
+    <p class="legal"><span>© {new Date().getFullYear()} My Study Space. All rights reserved.</span><span>{site.tagline}</span></p>
+  </div>
+</footer>
+<nav class="quick" aria-label="Call or WhatsApp"><a href={site.phone.href} aria-label="Call Study Space"><Icon name="phone" /></a><a href={site.whatsapp.href} aria-label="WhatsApp Study Space"><Icon name="whatsapp" /></a></nav>

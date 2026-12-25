@@ -1,0 +1,15 @@
+---
+import { programmes } from "../data/programmes";
+import { contactHref } from "../data/site";
+---
+<div class="fees">
+  {programmes.map((p) => (
+    <article class="fee">
+      <h3>{p.name}</h3>
+      <div class="prices">{p.fees.map((f) => <p class="price"><b>{f.price}</b> <span>{f.unit}{f.note && <><br /><span class="muted">{f.note}</span></>}</span></p>)}</div>
+      <dl class="facts">{p.facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+      <p>{p.terms}</p>
+      <a class="btn" href={`${contactHref}?course=${p.id}#enquire`} aria-label={`Register now for ${p.name}`}>Register now</a>
+    </article>
+  ))}
+</div>

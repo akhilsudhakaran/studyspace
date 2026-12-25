@@ -1,178 +1,64 @@
 ---
-import Layout from "@layouts/Default.astro";
-import ButtonMain from "@components/base/ButtonMain.astro";
-import HeroMain from "@components/hero/HeroMain.astro";
-import SectionMuted from "@components/section/SectionMuted.astro";
-import Container from "@components/section/Container.astro";
-import SectionTitle from "@components/section/SectionTitle.astro";
-import IconBlock from "@components/content/IconBlock.astro";
-import Toolbar from "@components/content/doctors/grid/Toolbar.astro";
-import Filters from "@components/content/doctors/grid/Filters.astro";
-import Grid from "@components/content/doctors/grid/Grid.astro";
-import SideStatsRight from "@components/content/features/SideStatsRight.astro";
-import SideStatsLeft from "@components/content/features/SideStatsLeft.astro";
-import Pricing from "@components/content/Pricing.astro";
-import Cta from "@components/content/Cta.astro";
-import Testimonials from "@components/content/Testimonials.astro";
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Stairs from "../components/Stairs.astro";
+import Programmes from "../components/Programmes.astro";
+import Fees from "../components/Fees.astro";
+import Enquiry from "../components/Enquiry.astro";
+import PostCard from "../components/PostCard.astro";
+import Icon from "../components/Icon.astro";
+import { site, contactHref, blogHref } from "../data/site";
+import { about, reasons, reviews } from "../data/content";
+import { allPosts } from "../data/posts";
+import tutorStudent from "../assets/site/tutor-and-student.webp";
+import notebook from "../assets/site/student-notebook.webp";
+import tablet from "../assets/site/tutor-tablet.webp";
+const latest = (await allPosts()).slice(0, 3);
+const fills = ["c1", "c3", "c2", "c5", "c4"];
 ---
+<Base title="Online Tuition in Kerala for CBSE & ICSE | My Study Space" description={site.description}>
+  <section class="hero">
+    <div class="wrap hero-text">
+      <h1>Empower your learning with Study Space</h1>
+      <p class="lede">Online tuition in Kerala for CBSE, ICSE and State Board students.</p>
+      <div class="row"><a class="btn" href="#enquire">Enquire now <Icon name="arrow" /></a><a class="btn ghost" href={site.whatsapp.href}><Icon name="whatsapp" /> WhatsApp us</a></div>
+    </div>
+    <Stairs />
+  </section>
+  <aside class="notice" aria-label="Notice"><p class="wrap" style="max-width:88rem">Limited seats filling fast! Start learning with expert tutors. <a href={contactHref}>Book now</a></p></aside>
 
-<Layout title="Home">
-  <HeroMain />
+  <section class="section"><div class="wrap split">
+    <div class="stack"><h2 class="slide">About us</h2>{about.home.map((p) => <p>{p}</p>)}<p><a class="btn ghost" href="/about-us-study-from-home-tuition/">More about Study Space</a></p></div>
+    <figure class="wipe"><Image src={tutorStudent} alt="A tutor helping a student with lessons on a laptop" class="shape-quarter" widths={[360, 550]} sizes="(max-width: 48rem) 92vw, 42vw" /></figure>
+  </div></section>
 
-  <SectionMuted>
-    <Container>
-      <SectionTitle
-        title="Forget about the hassle"
-        subtitle="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-        minititle="On-Demand Healthcare"
-      />
+  <section><div class="wrap"><h2 class="slide">Our online tuition services in Kerala</h2><Programmes copy="home" /></div></section>
 
-      <div class="grid md:grid-cols-3 ltablet:grid-cols-4 lg:grid-cols-4 gap-x-6 gap-y-12" x-intersect="activeStep = ''">
-        <!-- Item -->
-        <div>
-          <IconBlock
-            title="Save time & effort"
-            text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-            icon="ph:timer-duotone"
-            class="'text-primary-600'"
-          />
-        </div>
-        <!-- Item -->
-        <div>
-          <IconBlock
-            title="Curated professionals"
-            text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-            icon="ph:first-aid-duotone"
-            class="'text-rose-500'"
-          />
-        </div>
-        <!-- Item -->
-        <div>
-          <IconBlock
-            title="24/24 Emergencies"
-            text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-            icon="ph:first-aid-kit-duotone"
-            class="'text-primary-600'"
-          />
-        </div>
-        <!-- Item -->
-        <div>
-          <IconBlock
-            title="Connected services"
-            text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-            icon="ph:heartbeat-duotone"
-            class="'text-rose-500'"
-          />
-        </div>
-        <!-- Item -->
-        <div>
-          <IconBlock
-            title="Video consultations"
-            text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-            icon="ph:video-camera-duotone"
-            class="'text-primary-600'"
-          />
-        </div>
-        <!-- Item -->
-        <div>
-          <IconBlock
-            title="Audio consultations"
-            text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-            icon="ph:phone-duotone"
-            class="'text-primary-600'"
-          />
-        </div>
-        <!-- Item -->
-        <div>
-          <IconBlock
-            title="Appointements"
-            text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-            icon="ph:calendar-duotone"
-            class="'text-primary-600'"
-          />
-        </div>
-        <!-- Item -->
-        <div>
-          <IconBlock
-            title="Medicine"
-            text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-            icon="ph:pill-duotone"
-            class="'text-primary-600'"
-          />
-        </div>
-      </div>
-    </Container>
-  </SectionMuted>
+  <section class="section why"><div class="wrap why-grid">
+    <div><h2 class="slide">Why choose us?</h2>
+      <div class="why-pics wipe"><Image src={notebook} alt="A smiling student taking notes in a notebook" class="shape-arch" widths={[280, 480]} sizes="(max-width: 48rem) 46vw, 18vw" /><Image src={tablet} alt="A tutor holding a tablet, ready for an online class" widths={[280, 480]} sizes="(max-width: 48rem) 46vw, 18vw" /></div>
+    </div>
+    <div>{reasons.map((r, i) => (
+      <details name="why" open={i === 0}><summary><h3>{r.title}</h3><span class="plus" aria-hidden="true"></span><p>{r.brief}</p></summary><div class="body stack">{r.full.map((t) => <p>{t}</p>)}</div></details>
+    ))}</div>
+  </div></section>
 
-  <SectionMuted class="'border-b border-muted-200 dark:border-muted-800'">
-    <Container>
-      <SectionTitle
-        title="Our great doctors"
-        subtitle="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-        minititle="Healthcare Professionals"
-        class="'mx-auto text-center'"
-      />
+  <section class="section" id="fees"><div class="wrap"><div class="head-row"><h2 class="slide">Our pricing</h2></div><Fees /></div></section>
 
-      <div id="doctors" x-data="doctors()"  x-intersect="activeStep = 'spy-1'">
-        <Toolbar />
+  <section class="section" style="padding-top:0">
+    <div class="wrap"><h2 class="slide">What parents & students say</h2>
+      <p class="lede" style="margin-top:1.25rem">Our students experience meaningful academic growth through personalized guidance, structured learning, and supportive mentorship. Parents trust us for consistent progress and improved confidence in their children’s studies.</p>
+      <div class="score"><b>{site.rating.score}</b><p><span class="stars" aria-hidden="true">★★★★★</span><br />out of 5 on Google, from <a href={site.mapLink}>{site.rating.count} reviews</a><br />Trusted by 25K+ students & parents</p></div>
+    </div>
+    <ul class="reviews" tabindex="0" aria-label="Google reviews">{reviews.map((r, i) => (
+      <li style={`--fill:var(--${fills[i]})`}><span class="stars" role="img" aria-label={`${r.stars} out of 5 stars`}>{"★".repeat(r.stars)}{"☆".repeat(5 - r.stars)}</span><p>{r.text}</p><footer><b>{r.name}</b><span>{r.by ? `${r.by}, on Google` : "On Google"}</span></footer></li>
+    ))}</ul>
+  </section>
 
-        <!--Grid wrapper-->
-        <div class="py-10">
-          <div class="grid grid-cols-12 md:gap-12 pb-20">
-            <!--Filters-->
-            <div class="hidden lg:block col-span-12 lg:col-span-3">
-              <Filters />
-            </div>
-            <!--Content-->
-            <div class="col-span-12 lg:col-span-9">
-              <!--Subgrid-->
-              <Grid />
-            </div>
-          </div>
-          <div class="flex items-center justify-center mt-10">
-            <ButtonMain to="#" class="'w-64 !h-14 max-w-full'">View All Doctors</ButtonMain>
-          </div>
-        </div>
-      </div>
-    </Container>
-  </SectionMuted>
+  <section class="section" style="padding-top:0"><div class="wrap"><div class="head-row"><h2 class="slide">From the blog</h2><a class="btn ghost" href={blogHref}>All articles</a></div><div class="cards">{latest.map((p) => <PostCard post={p} />)}</div></div></section>
 
-  <SectionMuted class="'overflow-hidden'">
-    <Container>
-      <div class="py-10">
-        <SideStatsRight />
-        <SideStatsLeft />
-      </div>
-    </Container>
-  </SectionMuted>
-
-  <SectionMuted>
-    <Container>
-      <SectionTitle
-        title="Pricing Options"
-        subtitle="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-        minititle="Simple Pricing"
-        class="'mx-auto text-center'"
-      />
-      <Pricing />
-    </Container>
-  </SectionMuted>
-
-  <SectionMuted>
-    <Container>
-      <SectionTitle
-        title="They love Dokto"
-        subtitle="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tibi hoc incredibile, quod beatissimum."
-        minititle="Our Patients"
-        class="'mx-auto text-center'"
-      />
-      <Testimonials />
-    </Container>
-  </SectionMuted>
-
-  <SectionMuted>
-    <Container>
-      <Cta />
-    </Container>
-  </SectionMuted>
-</Layout>
+  <section class="section join"><div class="wrap split top-align">
+    <div class="stack"><h2 class="slide">Transform your child’s learning journey today</h2><p class="lede">Tell us the class and what your child needs. You can also call <span class="nowrap">{site.phone.label}</span>.</p><p class="muted">{site.hours}</p></div>
+    <Enquiry />
+  </div></section>
+</Base>

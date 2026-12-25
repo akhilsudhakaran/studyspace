@@ -1,0 +1,45 @@
+---
+import Block from "./Block.astro";
+import Mark from "./Mark.astro";
+import Icon from "./Icon.astro";
+import { classes, contactHref, type Band } from "../data/site";
+import { programmes } from "../data/programmes";
+const bands: Band[] = ["lower", "middle", "upper"];
+const start = "5";
+---
+<form class="stairs" id="stairs">
+  <fieldset>
+    <legend class="sr">Which class is your child in?</legend>
+    <div class="steps">
+      {classes.map((c, i) => (
+        <label class="step" style={`--i:${i}`}>
+          <input class="sr" type="radio" name="class" value={c.value} data-band={c.band} data-label={c.label} checked={c.value === start} />
+          <Block seed={i} />
+          <b><span class="sr">{c.label}</span><span aria-hidden="true">{c.value}</span></b>
+        </label>
+      ))}
+      <span class="climber"><Mark /></span>
+    </div>
+  </fieldset>
+  <div class="answer">
+    <div class="wrap">
+      <p class="who"><output data-who>Class {start}</output><small>Tap a step to pick your child’s class.</small></p>
+      <div aria-live="polite">
+        {bands.map((band) => (
+          <div class="band" data-for={band}>
+            {programmes.map((p) => {
+              const fee = p.byBand[band];
+              return (
+                <div class:list={[!fee && "off"]}>
+                  <p class="name">{p.name}</p>
+                  <b>{fee ? fee.price : "Up to 7th"}</b> <span>{fee ? fee.unit : "for LKG to 7th only"}</span>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      <a class="btn" data-enquire href={contactHref}>Enquire now <Icon name="arrow" /></a>
+    </div>
+  </div>
+</form>

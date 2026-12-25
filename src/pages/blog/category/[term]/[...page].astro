@@ -1,0 +1,16 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "../../../../layouts/Base.astro";
+import PageHead from "../../../../components/PageHead.astro";
+import PostList from "../../../../components/PostList.astro";
+import { allPosts, terms, termName, PER_PAGE } from "../../../../data/posts";
+export const getStaticPaths = (async ({ paginate }) =>
+  terms(await allPosts(), "categories").flatMap(([term, list]) => paginate(list, { params: { term }, pageSize: PER_PAGE }))) satisfies GetStaticPaths;
+const { page } = Astro.props;
+const name = termName(Astro.params.term!);
+const more = page.currentPage > 1 ? `, page ${page.currentPage}` : "";
+---
+<Base title={`${name} articles${more} | My Study Space`} description={`${page.total} ${page.total === 1 ? "article" : "articles"} about ${name} from Study Space, online tuition in Kerala${more}.`}>
+  <PageHead title={name} seed={name.length}><p class="lede"><a href="/online-tuition-in-kerala/">All articles</a></p></PageHead>
+  <section class="section"><div class="wrap"><PostList page={page} /></div></section>
+</Base>
