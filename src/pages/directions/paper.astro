@@ -1,0 +1,115 @@
+---
+import { Image } from "astro:assets";
+import Frame from "../../directions/Frame.astro";
+import Ask from "../../directions/Ask.astro";
+import Logo from "../../components/Logo.astro";
+import { classes, site } from "../../data/site";
+import { programmes } from "../../data/programmes";
+import { about, faqs, people, reasons, reviews } from "../../data/content";
+import { allPosts, formatDate, postHref } from "../../data/posts";
+const posts = (await allPosts()).slice(0, 6);
+const order = [3, 0, 5, 1, 2, 4]; // which reason sits on each row of column B
+---
+<Frame title="Study Space: Question paper">
+  <header class="bar"><a href="#top" aria-label="Study Space"><Logo /></a><nav><a href="#q1">Fees</a><a href="#q3">Why us</a><a href="#q5">About</a><a href="#read">Articles</a><a href="#q6">Contact</a></nav></header>
+  <main class="paper" id="top">
+    <div class="head">
+      <h1>Empower your learning with Study Space</h1>
+      <p class="sub">Online tuition in Kerala, LKG to Class 12</p>
+      <div class="meta"><p>Time: 9 AM – 5 PM<br />Monday – Saturday</p><p>Boards: CBSE, ICSE, <br />State Board</p><p class="marks">Marks <span class="score">{site.rating.score}/5<svg viewBox="0 0 160 70" preserveAspectRatio="none" aria-hidden="true"><path class="pen" pathLength="1" d="M112 10C64-2 10 12 8 36s50 32 96 25 54-38 24-49S62 6 40 14" /></svg></span><br /><small>{site.rating.count} reviews on Google</small></p></div>
+      <p class="note"><i>Instructions to parents:</i> Attempt question 1 first. The paper marks itself, and the last question reaches a real person.</p>
+    </div>
+
+    <form id="sheet">
+      <section class="q" id="q1"><span class="no">1.</span><div><h2>Circle your child’s class.</h2>
+        <div class="row" role="radiogroup" aria-label="Class">{classes.map((c) => <label><input class="sr" type="radio" name="class" value={c.value} data-band={c.band} data-label={c.label} checked={c.value === "5"} /><span>{c.value}</span><svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path class="ink" pathLength="1" d="M70 9C40-1 7 14 6 40s30 35 55 32 36-24 32-42S62 4 38 10" /></svg></label>)}</div></div></section>
+      <section class="q" id="q2"><span class="no">2.</span><div><h2>Which programmes can <span data-cls>Class 5</span> join?</h2>
+        <ol class="abc">{programmes.map((p) => <li data-p={p.id} data-fees={JSON.stringify(p.byBand)}>
+          <svg class="tick" viewBox="0 0 60 50" aria-hidden="true"><path class="pen t" pathLength="1" d="M5 28c5 3 9 9 13 17C25 28 38 13 56 4" /><path class="pen x" pathLength="1" d="M9 8c12 10 26 24 40 35M48 6C35 18 20 32 8 45" /></svg>
+          <div><h3>{p.name} <span class="sr" data-say></span></h3><p>{p.home}</p><p class="facts">{p.facts.map(([k, v]) => `${k}: ${v}`).join(". ")}.</p><p><i>{p.terms}</i></p></div>
+          <p class="fee"><b data-price>{p.byBand.middle!.price}</b><br /><span data-unit>{p.byBand.middle!.unit}</span></p></li>)}</ol></div></section>
+    </form>
+
+    <section class="q" id="q3"><span class="no">3.</span><div><h2>Match the following.</h2>
+      <div class="match"><svg class="lines" aria-hidden="true"></svg>
+        <div class="col"><p><i>What you get</i></p>{reasons.map((r, i) => <h3 data-a={i}>{r.title}</h3>)}</div>
+        <div class="col"><p><i>How we do it</i></p>{order.map((n) => <p data-b={n}>{reasons[n].brief}</p>)}</div></div></div></section>
+
+    <section class="q" id="q4"><span class="no">4.</span><div><h2>Answer in one or two sentences.</h2>
+      <ol class="short">{faqs.map(([q, a], i) => <li><details open={i < 2}><summary>{q}</summary><p class="ans">{a}</p></details></li>)}</ol></div></section>
+
+    <section class="q" id="q5"><span class="no">5.</span><div><h2>Write short notes on Study Space.</h2>
+      <div class="notes"><div><p>{about.who[0]}</p><p><i>Mission.</i> {about.mission[0]}</p><p><i>Vision.</i> {about.vision[0]}</p></div>
+        {people.map((p, i) => <figure><Image src={p.photo} alt={`Portrait of ${p.name}`} width={361} /><figcaption><i>Fig. {i + 1}.</i> {p.name}, {p.role}. {p.study}.</figcaption></figure>)}</div></div></section>
+
+    <section class="remarks" aria-labelledby="rem"><h2 id="rem">Examiners’ remarks</h2><div>{reviews.map((r) => <blockquote><p>{r.text}</p><footer>{r.name}{r.by && `, ${r.by}`}</footer></blockquote>)}</div></section>
+
+    <section class="q" id="q6"><span class="no">6.</span><div><h2>Fill in the blanks, then hand it in.</h2>
+      <div class="hand"><Ask /><p>Or call <a href={site.phone.href}>{site.phone.label}</a>, WhatsApp <a href={site.whatsapp.href}>{site.whatsapp.label}</a>, or email <a href={`mailto:${site.email}`}>{site.email}</a>.<br />{site.address}.</p></div></div></section>
+
+    <section class="q" id="read"><span class="no"></span><div><h2>Further reading</h2><ol class="refs">{posts.map((p) => <li><a href={site.url + postHref(p)}>{p.data.title}</a>, {formatDate(p.data.date)}</li>)}</ol></div></section>
+    <p class="fin">End of paper. {site.tagline}.</p>
+  </main>
+</Frame>
+<script>
+  const sheet = document.querySelector<HTMLFormElement>("#sheet")!;
+  type Fee = { price: string; unit: string } | null;
+  const mark = () => {
+    const c = sheet.querySelector<HTMLInputElement>("[name=class]:checked")!;
+    document.querySelector("[data-cls]")!.textContent = c.dataset.label!;
+    sheet.querySelectorAll<HTMLElement>("[data-p]").forEach((li) => {
+      const fee = (JSON.parse(li.dataset.fees!) as Record<string, Fee>)[c.dataset.band!];
+      li.classList.toggle("no-go", !fee);
+      li.querySelector("[data-say]")!.textContent = fee ? "(available)" : "(not available for this class)";
+      li.querySelector("[data-price]")!.textContent = fee?.price ?? "Up to Class 7";
+      li.querySelector("[data-unit]")!.textContent = fee?.unit ?? "";
+      const svg = li.querySelector(".tick")!; svg.replaceWith(svg.cloneNode(true));
+    });
+    document.dispatchEvent(new CustomEvent("ask", { detail: { class: c.value } }));
+  };
+  sheet.addEventListener("change", mark); setTimeout(mark);
+  const box = document.querySelector<HTMLElement>(".match")!, svg = box.querySelector("svg")!;
+  const join = () => {
+    const o = box.getBoundingClientRect(); svg.setAttribute("viewBox", `0 0 ${o.width} ${o.height}`); svg.replaceChildren();
+    const left = Math.max(...[...box.querySelectorAll<HTMLElement>("[data-a]")].map((a) => a.getBoundingClientRect().right)) - o.left + 8;
+    box.querySelectorAll<HTMLElement>("[data-a]").forEach((a, i) => {
+      const s = a.getBoundingClientRect(), e = box.querySelector(`[data-b="${a.dataset.a}"]`)!.getBoundingClientRect();
+      const y1 = s.top - o.top + s.height / 2, y2 = e.top - o.top + e.height / 2, x2 = e.left - o.left - 10;
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", `M${left} ${y1}C${left + (x2 - left) * .4} ${y1 + (i % 2 ? 7 : -7)} ${left + (x2 - left) * .62} ${y2 + (i % 2 ? -8 : 8)} ${x2} ${y2}`);
+      p.setAttribute("pathLength", "1"); p.setAttribute("class", "ink"); p.style.transitionDelay = `${i * .14}s`; svg.append(p);
+    });
+  };
+  new ResizeObserver(join).observe(box); document.fonts.ready.then(join);
+  const see = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("seen"); see.unobserve(e.target); } }), { threshold: .3 });
+  see.observe(box);
+</script>
+<style is:global>
+  @font-face { font-family: Stix; src: url("../../fonts/d/stix.woff2"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: Stix; src: url("../../fonts/d/stix-italic.woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+  @font-face { font-family: StixR; src: url("../../fonts/d/stix-inr.woff2"); font-weight: 400 700; unicode-range: U+20B9; }
+  :root { --red: #d21f2b; --blue: #1f3fb0; --g: clamp(1.1rem, 5vw, 5rem); }
+  body { background: #fff; color: #111; font: 400 1.15rem/1.55 StixR, Stix, "Times New Roman", serif; }
+  :focus-visible, label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem var(--g); } .bar nav { display: flex; gap: 1.6rem; } .bar a { text-decoration: none; } .bar nav a:hover { text-decoration: underline; }
+  .paper { padding: 0 var(--g) 3rem; max-width: 86rem; margin: auto; }
+  .head { text-align: center; padding-top: clamp(1rem, 3vw, 2.5rem); } h1 { font-weight: 500; font-size: clamp(2.4rem, 5.6vw, 5.2rem); line-height: 1.02; letter-spacing: -.028em; max-width: 14em; margin: auto; } .sub { font-size: 1.4rem; margin-top: .9rem; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; border: solid; border-width: 3px 0 1px; margin-top: 1.75rem; padding: .9rem 0; line-height: 1.4; } .meta :first-child { text-align: left; } .marks { text-align: right; } .score { margin-left: .6rem; position: relative; display: inline-block; } .marks svg { position: absolute; left: -.6rem; top: -.45rem; width: calc(100% + 1.2rem); height: calc(100% + .8rem); max-width: none; } .marks small { font-size: 1rem; }
+  .note { padding: .9rem 0; border-bottom: 1px solid; }
+  .pen, .ink { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; } .ink { stroke: var(--blue); stroke-width: 2.4; } @keyframes write { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } .marks .pen { animation: write .9s .5s cubic-bezier(.5, 0, .3, 1) both; }
+  .q { display: grid; grid-template-columns: clamp(2rem, 6vw, 5.5rem) 1fr; padding-top: clamp(3rem, 6vw, 5.5rem); scroll-margin-top: 0; } #q1 { padding-top: 2.25rem; } .no, h2 { font-size: clamp(1.6rem, 2.7vw, 2.4rem); line-height: 1.2; font-weight: 500; letter-spacing: -.015em; } h2 { margin-bottom: 1.5rem; }
+  .row { display: grid; grid-template-columns: repeat(14, 1fr); } .row label { position: relative; display: grid; place-items: center; height: 4.25rem; font-size: clamp(1.3rem, 2vw, 1.8rem); cursor: pointer; } .row label:hover { color: var(--blue); } .row svg { position: absolute; inset: .1rem .05rem; width: calc(100% - .1rem); height: calc(100% - .2rem); visibility: hidden; } .row :checked ~ svg { visibility: visible; } .row :checked ~ svg path { animation: write .55s cubic-bezier(.5, 0, .3, 1) both; }
+  .abc { border-top: 1px solid; } .abc li { display: grid; grid-template-columns: 3.4rem 1fr 13rem; gap: 0 1.5rem; padding: 1.5rem 0; border-bottom: 1px solid; } h3 { font-size: 1.45rem; font-weight: 600; line-height: 1.25; } .abc p { max-width: 62ch; } .abc li > div { display: grid; gap: .5rem; } .fee { text-align: right; line-height: 1.35; } .fee b { font-weight: 500; font-size: 2.3rem; line-height: 1; letter-spacing: -.02em; }
+  .tick { width: 3.2rem; } .tick path { stroke-width: 3.5; animation: write .5s .3s cubic-bezier(.5, 0, .3, 1) both; } li:nth-child(2) .tick path { animation-delay: .5s; } li:nth-child(3) .tick path { animation-delay: .7s; } .tick .x, .no-go .tick .t { display: none; } .no-go .tick .x { display: block; } .no-go .fee b { font-size: 1.4rem; } .no-go > div { color: #666; }
+  .match { position: relative; display: grid; grid-template-columns: auto 1fr; gap: clamp(3rem, 14vw, 14rem); } .col { display: grid; grid-template-rows: auto repeat(6, 1fr); align-items: center; gap: .75rem 0; } .col > :not(:first-child) { min-height: 3.6rem; display: flex; align-items: center; } .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .lines path { stroke-dashoffset: 1; transition: stroke-dashoffset .8s cubic-bezier(.5, 0, .3, 1); } .seen .lines path { stroke-dashoffset: 0; }
+  .short { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3.5rem; } .short li { border-top: 1px solid; padding: .85rem 0; } summary { font-size: 1.25rem; } summary:hover { color: var(--blue); } .ans { color: var(--blue); padding-top: .3rem; }
+  .notes { display: grid; grid-template-columns: 2.1fr 1fr 1fr; gap: 1.75rem; } .notes > div { display: grid; gap: 1rem; align-content: start; max-width: 60ch; } .notes img { width: 100%; aspect-ratio: 3/4; object-fit: cover; filter: grayscale(1) contrast(1.06); } figcaption { padding-top: .6rem; font-size: 1.05rem; line-height: 1.4; }
+  .remarks { margin-top: clamp(3.5rem, 7vw, 6rem); border: solid var(--red); border-width: 3px 0 1px; color: var(--red); padding: 1.25rem 0 2.25rem; } .remarks > div { columns: 3 17rem; column-gap: 3rem; } blockquote { break-inside: avoid; padding-bottom: 1.5rem; } blockquote footer { font-style: italic; }
+  .hand { display: grid; grid-template-columns: 2fr 1fr; gap: 2.5rem 4rem; } .ask :is(input, select, textarea) { background: none; border: 0; border-bottom: 1.5px dotted #111; color: var(--blue); font-size: 1.35rem; padding: .2rem 0; } .send a { border: 1.5px solid #111; } .send a:first-child { background: #111; color: #fff; } .send a:first-child:hover { background: var(--blue); border-color: var(--blue); }
+  .refs { list-style: decimal; padding-left: 1.4rem; display: grid; gap: .5rem; } .fin { text-align: center; border-top: 1px solid; margin-top: 4rem; padding-top: 1.25rem; font-style: italic; }
+  @media (max-width: 56rem) {
+    .bar { flex-wrap: wrap; padding-bottom: .6rem; } .bar nav { width: 100%; justify-content: space-between; gap: .25rem; font-size: .95rem; } .bar nav a { padding: .5rem 0; } .q { grid-template-columns: 1fr; } .no { display: none; } .q h2 { margin-bottom: 1.1rem; } .row { grid-template-columns: repeat(7, 1fr); } .row label { height: 3.4rem; }
+    .meta { font-size: 1rem; gap: .5rem; } .meta { grid-template-columns: 1.2fr 1fr; } .meta :nth-child(2) { grid-row: 2; grid-column: 1 / -1; } .meta :nth-child(2) br { display: none; } .meta small { font-size: .95rem; }
+    .abc li { grid-template-columns: 2.4rem 1fr; gap: .6rem .9rem; } .fee { grid-column: 2; text-align: left; } .tick { width: 2.3rem; } .short, .hand { grid-template-columns: 1fr; } .notes { grid-template-columns: 1fr 1fr; } .notes > div { grid-column: 1/-1; } .match { grid-template-columns: 6.6rem 1fr; gap: 3.2rem; } .match h3 { font-size: 1.1rem; } .col p { font-size: 1rem; line-height: 1.35; } .col > :not(:first-child) { min-height: 6.4rem; }
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+// Bare page shell for the design directions: shared reset and form behaviour, no shared look.
+import "./base.css";
+const { title } = Astro.props as { title: string };
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <slot />
+    <script>import "./ask.ts";</script>
+  </body>
+</html>

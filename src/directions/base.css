@@ -1,0 +1,33 @@
+@layer reset {
+  *, ::before, ::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; overflow-x: clip; }
+  h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  ul, ol { list-style: none; }
+  h1, h2, h3 { font-weight: inherit; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  img, svg { display: block; max-width: 100%; }
+  img { height: auto; }
+  a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  button { cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit; }
+  a[href^="tel:"], a[href*="wa.me"] { white-space: nowrap; }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .icon { width: 1.2em; height: 1.2em; flex: none; }
+  .logo { --mark-light: #bfe8f9; --mark-mid: #1ca6df; --mark-dark: #1f4a98; display: inline-flex; align-items: center; gap: .65rem; }
+  .logo-mark { height: 2.3rem; width: auto; }
+  .logo-word { height: .85rem; width: auto; }
+  .ask { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.5rem; }
+  .ask .wide { grid-column: 1 / -1; }
+  .ask label { display: grid; gap: .3rem; align-content: start; }
+  .ask :is(input, select, textarea) { width: 100%; min-height: 3rem; border-radius: 0; }
+  .ask .send { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .ask .send a { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: .6rem 1.4rem; text-decoration: none; }
+  @media (max-width: 34rem) { .ask { grid-template-columns: 1fr; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
+}

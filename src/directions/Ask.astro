@@ -1,0 +1,14 @@
+---
+import Icon from "../components/Icon.astro";
+import { classes, site } from "../data/site";
+import { programmes } from "../data/programmes";
+---
+<form class="ask" id="ask" data-ask data-number={site.whatsapp.number} data-email={site.email}>
+  <label>Student’s name<input name="student" autocomplete="off" required /></label>
+  <label>Parent’s contact number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+ \-]{8,16}" title="A phone number, digits only" required /></label>
+  <label>Class<select name="class"><option value="">Choose a class</option>{classes.map((c) => <option value={c.value}>{c.label}</option>)}</select></label>
+  <label>Course<select name="course"><option value="">Not sure yet</option>{programmes.map((p) => <option value={p.id}>{p.name}</option>)}</select></label>
+  <label class="wide">Place<input name="place" autocomplete="address-level2" /></label>
+  <label class="wide">Your message<textarea name="message" rows="3"></textarea></label>
+  <p class="send wide"><a data-wa href={site.whatsapp.href} target="_blank" rel="noopener"><Icon name="whatsapp" />Send on WhatsApp</a><a data-mail href={`mailto:${site.email}`}>Send by email</a></p>
+</form>

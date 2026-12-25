@@ -1,0 +1,153 @@
+---
+import { Image } from "astro:assets";
+import Frame from "../../directions/Frame.astro";
+import Ask from "../../directions/Ask.astro";
+import Logo from "../../components/Logo.astro";
+import { classes, site } from "../../data/site";
+import { programmes } from "../../data/programmes";
+import { about, faqs, people, reasons, reviews } from "../../data/content";
+import { allPosts, formatDate, postHref } from "../../data/posts";
+const posts = (await allPosts()).slice(0, 6);
+const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const subjects = [["maths", "Maths"], ["science", "Science"], ["english", "English"], ["social", "Social Studies"]];
+---
+<Frame title="Study Space: Month">
+  <header class="bar"><a href="#top" aria-label="Study Space"><Logo /></a><nav><a href="#programmes">Programmes</a><a href="#about">About</a><a href="#reviews">Reviews</a><a href="#articles">Articles</a><a href="#contact">Contact</a></nav></header>
+  <main id="top">
+    <form class="plan" id="plan">
+      <div class="intro">
+        <h1>Empower your learning with Study&nbsp;Space</h1>
+        <p>Fill in a month of online tuition and see what it costs. For CBSE, ICSE and State Board students in Kerala.</p>
+      </div>
+      <fieldset class="set"><legend>Class</legend><div class="opts classes">{classes.map((c) => <label><input class="sr" type="radio" name="class" value={c.value} data-label={c.label} data-band={c.band} checked={c.value === "5"} /><span>{c.value}</span></label>)}</div></fieldset>
+      <fieldset class="set"><legend>Programme</legend><div class="opts">{programmes.map((p) => <label><input class="sr" type="radio" name="course" value={p.id} checked={p.id === "one-on-one"} /><span>{p.name}</span></label>)}</div></fieldset>
+      <fieldset class="set subj"><legend>Subjects</legend><div class="opts">{subjects.map(([id, name], i) => <label class={id}><input class="sr" type="checkbox" name="subject" value={id} data-label={name} checked={i < 2} /><span><i></i>{name}</span></label>)}</div></fieldset>
+      <div class="sheet">
+        <div class="days" aria-hidden="true">{days.map((d) => <span>{d}</span>)}</div>
+        <div class="cells" id="cells" aria-hidden="true">{Array.from({ length: 24 }, () => <div class="cell"></div>)}</div>
+        <p class="small">An example of four weeks. Timetables are flexible, so you agree the days with us.</p>
+      </div>
+      <div class="total" aria-live="polite"><p><span data-what>One-on-One Tuition for Class 5</span><br /><span class="quiet" data-how>20 hours a month at ₹350 an hour</span></p><p class="sum"><b data-sum>₹7000</b> <span data-unit>a month</span></p><a class="go" href="#contact">Enquire about this</a></div>
+    </form>
+
+    <section id="programmes"><h2>Three programmes</h2>
+      <div class="six progs">{programmes.map((p) => (
+        <article><h3>{p.name}</h3><p>{p.home}</p>
+          <dl>{p.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}<div><dt>Fee</dt><dd>{p.fees.map((f) => <>{f.price} {f.unit}{f.note && `, ${f.note}`}<br /></>)}</dd></div></dl><p class="quiet">{p.terms}</p></article>
+      ))}</div>
+    </section>
+    <section><h2>Six reasons, one for each day</h2>
+      <div class="six why">{reasons.map((r, i) => <article><span class="quiet">{days[i]}</span><h3>{r.title}</h3><p>{r.brief}</p></article>)}</div>
+    </section>
+    <section id="about"><h2>About us</h2>
+      <div class="six abt"><div>{about.who.map((t) => <p>{t}</p>)}</div>{people.map((p) => <figure><Image src={p.photo} alt={`Portrait of ${p.name}`} width={361} /><figcaption><b>{p.name}</b><br />{p.role}<br /><span class="quiet">{p.study}</span></figcaption></figure>)}</div>
+      <div class="six mv"><div><h3>Mission</h3><p>{about.mission[0]}</p></div><div><h3>Vision</h3><p>{about.vision[0]}</p></div></div>
+    </section>
+    <section id="reviews"><h2>{site.rating.score} out of 5, from {site.rating.count} Google reviews</h2>
+      <div class="six rev">{reviews.map((r) => <blockquote><p>{r.text}</p><footer>{r.name}<br /><span class="quiet">{r.by ?? `${r.stars} stars on Google`}</span></footer></blockquote>)}</div>
+    </section>
+    <section id="articles"><h2>Articles for parents</h2>
+      <ul class="arts">{posts.map((p) => <li><time>{formatDate(p.data.date)}</time><a href={site.url + postHref(p)}>{p.data.title}</a></li>)}</ul>
+    </section>
+    <section><h2>Questions</h2><div class="faqs">{faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+    <section id="contact" class="con"><div><h2>Enquire</h2><p>Your choices above are already filled in.</p><p><a href={site.phone.href}>{site.phone.label}</a><br /><a href={site.whatsapp.href}>{site.whatsapp.label}</a> (WhatsApp)<br /><a href={`mailto:${site.email}`}>{site.email}</a></p><p class="quiet">{site.address}<br />{site.hours}</p></div><Ask /></section>
+  </main>
+  <footer class="end"><span>© My Study Space</span><span>{site.tagline}</span></footer>
+</Frame>
+<script>
+  const plan = document.querySelector<HTMLFormElement>("#plan")!;
+  const cells = [...document.querySelectorAll<HTMLElement>("#cells .cell")];
+  const put = (s: string, t: string) => { plan.querySelector(s)!.textContent = t; };
+  const pick = (n: string) => plan.querySelector<HTMLInputElement>(`[name=${n}]:checked`)!;
+  const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+  const weekdays = range(24).filter((i) => i % 6 !== 5);
+  function draw() {
+    const cls = pick("class");
+    const daily = plan.querySelector<HTMLInputElement>('[value="daily"]')!;
+    daily.disabled = cls.dataset.band === "upper";
+    if (daily.disabled && daily.checked) plan.querySelector<HTMLInputElement>('[value="one-on-one"]')!.checked = true;
+    const course = pick("course").value;
+    const subs = [...plan.querySelectorAll<HTMLInputElement>("[name=subject]:checked")];
+    plan.dataset.course = course;
+    let slots: { at: number; kind: string; text: string }[] = [];
+    if (course === "daily") slots = weekdays.map((at) => ({ at, kind: "day", text: "Daily support" }));
+    else if (course === "group") slots = [1, 3, 7, 9, 13, 15, 19, 21].map((at) => ({ at, kind: "grp", text: "Small group" }));
+    else subs.forEach((s, n) => range(10).forEach((i) => slots.push({ at: (Math.floor(i * 2.4) + n * 7) % 24, kind: s.value, text: s.dataset.label! })));
+    cells.forEach((c) => c.replaceChildren());
+    slots.sort((a, b) => a.at - b.at).forEach((s, i) => {
+      const el = document.createElement("i");
+      el.className = s.kind; el.style.setProperty("view-transition-name", `slot-${i}`);
+      const t = document.createElement("span"); t.textContent = s.text; el.append(t);
+      cells[s.at].append(el);
+    });
+    const label = cls.dataset.label!;
+    const name = pick("course").parentElement!.textContent!.trim();
+    put("[data-what]", `${name} for ${label}`);
+    if (course === "daily") { put("[data-sum]", cls.dataset.band === "lower" ? "₹3000" : "₹4500"); put("[data-unit]", "a month"); put("[data-how]", "At least 20 days of classes a month"); }
+    else if (course === "group") { put("[data-sum]", "₹1500"); put("[data-unit]", "per student"); put("[data-how]", "8 classes a month, 2–4 students in a group"); }
+    else { put("[data-sum]", `₹${subs.length * 3500}`); put("[data-unit]", "a month"); put("[data-how]", subs.length ? `${subs.length * 10} hours a month at ₹350 an hour${subs.length > 1 ? ". Ask about the multi-subject concession" : ""}` : "Choose at least one subject"); }
+    document.dispatchEvent(new CustomEvent("ask", { detail: { class: cls.value, course, message: course === "one-on-one" && subs.length ? `Subjects: ${subs.map((s) => s.dataset.label).join(", ")}` : "" } }));
+  }
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  plan.addEventListener("change", () => { if (document.startViewTransition && !still) document.startViewTransition(draw).ready.catch(() => {}); else draw(); });
+  plan.addEventListener("submit", (e) => e.preventDefault());
+  setTimeout(draw);
+</script>
+<style is:global>
+  @font-face { font-family: Geo; src: url("../../fonts/d/geologica.woff2"); font-weight: 200 700; font-display: swap; }
+  @font-face { font-family: GeoR; src: url("../../fonts/d/geologica-inr.woff2"); font-weight: 200 700; unicode-range: U+20B9; }
+  :root { --ink: #10183a; --soft: #5a6280; --rule: #ccd3e4; --maths: #1ca6df; --science: #1f4a98; --english: #bfe8f9; --social: #ff7a59; --g: clamp(1rem, 3.4vw, 3.5rem); }
+  body { background: #fff; color: var(--ink); font: 350 1rem/1.6 GeoR, Geo, system-ui, sans-serif; }
+  .quiet, .small { color: var(--soft); } .small { margin-top: .75rem; }
+  :focus-visible, label:has(:focus-visible) span { outline: 2px solid var(--science); outline-offset: 2px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem var(--g); position: sticky; top: 0; background: #fff; z-index: 5; }
+  .bar nav { display: flex; gap: 1.75rem; } .bar a { text-decoration: none; } .bar nav a:hover { text-decoration: underline; }
+  main, .end { padding-inline: var(--g); }
+  h1 { font-weight: 400; font-size: clamp(2.1rem, 3.3vw, 3.6rem); line-height: 1.08; letter-spacing: -.045em; max-width: 17ch; }
+  h2 { font-weight: 400; font-size: clamp(1.7rem, 3vw, 2.75rem); line-height: 1.12; letter-spacing: -.035em; margin-bottom: 1.75rem; }
+  h3 { font-weight: 550; font-size: 1.1rem; line-height: 1.3; }
+  section { padding-top: clamp(5rem, 10vw, 9rem); scroll-margin-top: 1rem; }
+  .plan { display: grid; grid-template-columns: minmax(17rem, 5fr) 9fr; gap: 1.1rem clamp(1.5rem, 4vw, 4.5rem); padding-top: clamp(.5rem, 1.5vw, 2rem); grid-template-rows: auto auto auto auto 1fr; }
+  .intro { display: grid; gap: 1rem; margin-bottom: .5rem; } .intro p { max-width: 38ch; }
+  .set, .intro { grid-column: 1; }
+  .set legend { font-weight: 550; margin-bottom: .45rem; }
+  .opts { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .opts label { cursor: pointer; } .opts span { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: .3rem .75rem; background: #eef1f8; transition: background .2s, color .2s; }
+  .opts label:hover :not(:checked) + span { background: #dfe5f2; }
+  .opts :checked + span { background: var(--ink); color: #fff; } .opts :disabled + span { color: #757c95; text-decoration: line-through; }
+  .classes { display: grid; grid-template-columns: repeat(7, 1fr); } .classes span { justify-content: center; padding-inline: 0; }
+  .subj i { width: .8rem; height: .8rem; background: var(--c); } .maths { --c: var(--maths); } .science { --c: var(--science); } .english { --c: var(--english); } .social { --c: var(--social); }
+  .subj :checked + span i { outline: 1px solid #fff8; }
+  .plan:not([data-course="one-on-one"])[data-course] .subj { display: none; }
+  .sheet { grid-column: 2; grid-row: 1 / 6; }
+  .days { display: grid; grid-template-columns: repeat(6, 1fr); padding-bottom: .5rem; font-weight: 550; }
+  .cells { display: grid; grid-template-columns: repeat(6, 1fr); border: solid var(--rule); border-width: 1px 0 0 1px; }
+  .cell { height: clamp(4.2rem, 14.6svh, 9rem); border: solid var(--rule); border-width: 0 1px 1px 0; display: flex; flex-direction: column; }
+  .cell i { flex: 1; min-height: 0; display: flex; align-items: end; padding: .3rem .5rem; font-style: normal; line-height: 1.15; overflow: hidden; background: var(--c); color: var(--ink); }
+  .cell .science { color: #fff; } .cell .day { --c: var(--maths); } .cell .grp { --c: var(--social); }
+  ::view-transition-group(*) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3, 1, .3, 1); } :root { view-transition-name: none; } ::view-transition { pointer-events: none; }
+  .total { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 1rem 2.5rem; padding: 1.1rem 0; border-top: 2px solid var(--ink); position: sticky; bottom: 0; background: #fff; z-index: 4; }
+  .sum b { font-weight: 400; font-size: clamp(2rem, 3.6vw, 3.25rem); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .go, .send a:first-child { background: var(--ink); color: #fff; padding: .95rem 1.5rem; text-decoration: none; } .go:hover, .send a:first-child:hover { background: var(--science); }
+  .six { display: grid; grid-template-columns: repeat(6, 1fr); border: solid var(--rule); border-width: 1px 0 0 1px; }
+  .six > * { padding: 1.25rem; border: solid var(--rule); border-width: 0 1px 1px 0; display: flex; flex-direction: column; gap: .9rem; }
+  .progs > *, .rev > * { grid-column: span 2; } .rev > :nth-child(n+4) { grid-column: span 3; } .rev footer { margin-top: auto; }
+  .progs > *, .rev > * { padding: clamp(1.25rem, 2vw, 2rem); } .progs h3 { font-weight: 400; font-size: 1.6rem; letter-spacing: -.03em; }
+  .progs dl { display: grid; gap: .5rem; margin-top: auto; } .progs dl div { display: grid; grid-template-columns: 6rem 1fr; } dt { font-weight: 550; }
+  .why article { min-height: 17rem; } .why h3 { margin-top: auto; min-height: 2.6em; }
+  .abt > div { grid-column: span 4; padding: clamp(1.25rem, 3vw, 3rem); } .abt > div p { max-width: 62ch; } .abt figure { padding: 0; } .abt figcaption { padding: 0 1.1rem 1.1rem; } .abt img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
+  .mv { border-top: 0; } .mv > * { grid-column: span 3; padding: clamp(1.25rem, 3vw, 3rem); }
+  .arts li, .faqs details { border-top: 1px solid var(--rule); padding: 1rem 0; display: grid; grid-template-columns: 1fr 5fr; gap: .2rem 1rem; } .arts time { color: var(--soft); } .arts a { text-decoration: none; font-size: 1.2rem; line-height: 1.35; } .arts a:hover { text-decoration: underline; }
+  .faqs details { display: block; } .faqs summary { font-size: 1.2rem; } .faqs p { max-width: 60ch; padding-top: .6rem; color: var(--soft); }
+  .con { display: grid; grid-template-columns: 2fr 4fr; gap: 2rem 4rem; } .con > div { display: grid; gap: 1rem; align-content: start; } .con h2 { margin: 0; }
+  .ask :is(input, select, textarea) { border: 0; background: #eef1f8; padding: .6rem .8rem; } .send a + a { background: #eef1f8; }
+  .end { display: flex; justify-content: space-between; padding-block: 5rem 2rem; color: var(--soft); }
+  @media (max-width: 56rem) {
+    .bar { position: static; flex-wrap: wrap; padding-bottom: .6rem; } .bar nav { width: 100%; justify-content: space-between; gap: .25rem; font-size: .95rem; } .bar nav a { padding: .5rem 0; }
+    .plan, .con { grid-template-columns: 1fr; grid-template-rows: none; } .sheet { grid-column: 1; grid-row: 2; } .small { font-size: .95rem; margin-top: .4rem; } .intro { grid-row: 1; margin: 0; }
+    .cell { height: 2.5rem; } .cell i { padding: 0; } .cell span { display: none; }
+    .total { grid-template-columns: 1fr auto; gap: .5rem 1rem; } .total > :first-child { grid-column: 1 / -1; line-height: 1.4; } .total .quiet { font-size: .95rem; } .go { padding: .75rem 1rem; }
+    .progs > *, .rev > *, .rev > :nth-child(n+4), .abt > div, .mv > * { grid-column: 1 / -1; } .why > *, .abt figure { grid-column: span 3; } .why article { min-height: 12rem; }
+    .arts li { grid-template-columns: 1fr; }
+  }
+</style>

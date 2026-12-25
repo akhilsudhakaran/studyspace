@@ -1,0 +1,6 @@
+---
+// A phrase that opens the longer text behind it, in place. A span, not a button, so it wraps like the words around it.
+const { w, end = "" } = Astro.props as { w: string; end?: string };
+const id = `m-${w.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+---
+<span class="more" role="button" tabindex="0" aria-expanded="false" aria-controls={id}>{w}</span>{end}<span class="extra" id={id} hidden><slot /></span>

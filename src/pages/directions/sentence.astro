@@ -1,0 +1,105 @@
+---
+import { Image } from "astro:assets";
+import Frame from "../../directions/Frame.astro";
+import Ask from "../../directions/Ask.astro";
+import More from "../../directions/More.astro";
+import Logo from "../../components/Logo.astro";
+import { classes, site } from "../../data/site";
+import { programmes } from "../../data/programmes";
+import { about, people, reasons, reviews } from "../../data/content";
+import { allPosts, postHref } from "../../data/posts";
+const posts = (await allPosts()).slice(0, 5);
+const [daily, group, one] = programmes;
+const why = (t: string) => reasons.find((r) => r.title === t)!.full[0];
+---
+<Frame title="Study Space: Sentence">
+  <main>
+    <section class="say">
+      <header><a href="#" aria-label="Study Space"><Logo /></a><nav><a href="#us">Who we are</a><a href="#fees">Fees</a><a href="#read">Articles</a><a href="#write">Contact</a></nav></header>
+      <form id="say">
+        <h1>Empower your learning with Study Space, online tuition in Kerala. Start by finishing this sentence.</h1>
+        <p class="big">My child is in <select name="class" aria-label="Class">{classes.map((c) => <option value={c.value} data-band={c.band} selected={c.value === "5"}>{c.label}</option>)}</select>, studies <select name="board" aria-label="Board"><option>CBSE</option><option>ICSE</option><option>State Board</option></select> and needs help with <select name="subject" aria-label="Subject"><option>maths</option><option>science</option><option>English</option><option>social studies</option><option>every subject</option></select>, <select name="way" aria-label="Kind of tuition"><option value="one-on-one">one to one</option><option value="group">in a small group</option><option value="daily">every school day</option></select>.</p>
+      </form>
+      <div class="reply" aria-live="polite"><p data-reply>Then <b>One-on-One Tuition</b> fits. It is <b>₹350</b> an hour, 10 hours a month, so one subject comes to <b>₹3500</b> a month.</p><a href="#write">Send this to Study Space</a></div>
+    </section>
+
+    <section class="tell" id="us">
+      <p class="hint">Tap an underlined word to read more about it.</p>
+      <p class="big">We are Study Space, <More w="online tuition">{about.who[0]}</More> from Kaloor, Kochi, started by <More w="Alka M Raju">{people[0].role}, {people[0].study}.</More> and <More w="Eldhose Lomy" end=".">{people[1].role}, {people[1].study}.</More></p>
+      <p class="big">We teach LKG to Class 12 with <More w="a plan for each student" end=",">{why("Personalized Learning")}</More> <More w="tutors who know their subject">{why("Expert Faculty")}</More> and <More w="hours that suit your family" end=".">{why("Flexible Online Classes")}</More> We would rather a child <More w="understood than memorised" end=",">{why("Conceptual Learning")}</More> and felt <More w="free to ask" end=".">{why("Supportive Environment")}</More></p>
+      <p class="big">We began with <More w="a mission">{about.mission[0]}</More> and still have <More w="a vision" end=".">{about.vision[0]}</More> Over 1000 students and 5 years later, our Google rating is <More w="4.8 out of 5" end=".">That is from {site.rating.count} reviews on Google. Trusted by 25K+ students & parents.</More></p>
+      <figure>{people.map((p) => <Image src={p.photo} alt={`Portrait of ${p.name}`} width={361} />)}<figcaption>{people[0].name} and {people[1].name}</figcaption></figure>
+    </section>
+
+    <section class="heard" id="heard" aria-label="Reviews">
+      {reviews.map((r, i) => <blockquote hidden={i > 0}><p>{r.text}</p><footer>{r.name}, {r.by ?? "on Google"}</footer></blockquote>)}
+      <button type="button" data-next>Read another review</button>
+    </section>
+
+    <section class="fees" id="fees">
+      <p class="big">Here is what it costs.</p>
+      <dl>
+        <div><dt>{daily.name}</dt><dd><b>₹3000</b> a month, LKG to 4th<br /><b>₹4500</b> a month, 5th to 7th</dd><dd>{daily.terms}. {daily.facts[1][1]}.</dd></div>
+        <div><dt>{group.name}</dt><dd><b>₹1500</b> per student</dd><dd>{group.terms}, 2–4 students in a group. All grades, subjects and boards.</dd></div>
+        <div><dt>{one.name}</dt><dd><b>₹350</b> an hour, per subject</dd><dd>10 hours per subject a month. {one.terms}</dd></div>
+      </dl>
+    </section>
+    <section class="read" id="read"><p class="big">From our articles: {posts.map((p, i) => <>{i === posts.length - 1 ? "and " : ""}<a href={site.url + postHref(p)}>{p.data.title.split(/[:?–]/)[0].trim()}</a>{i === posts.length - 1 ? "." : ", "}</>)}</p></section>
+    <section class="write" id="write"><div><p class="big">Write to us.</p><p>Or call <a href={site.phone.href}>{site.phone.label}</a>, WhatsApp <a href={site.whatsapp.href}>{site.whatsapp.label}</a>, or email <a href={`mailto:${site.email}`}>{site.email}</a>. We are at {site.address}, {site.hours}.</p></div><Ask /></section>
+  </main>
+</Frame>
+<script>
+  const say = document.querySelector<HTMLFormElement>("#say")!, reply = document.querySelector<HTMLElement>("[data-reply]")!;
+  const get = (n: string) => say.elements.namedItem(n) as HTMLSelectElement;
+  const line = (parts: string[]) => reply.replaceChildren(...parts.map((p, i) => { if (i % 2 === 0) return document.createTextNode(p); const b = document.createElement("b"); b.textContent = p; return b; }));
+  const answer = () => {
+    const cls = get("class").selectedOptions[0], band = cls.dataset.band, way = get("way").value, all = get("subject").value === "every subject";
+    let course = way;
+    if (way === "daily" && band === "upper") { course = "one-on-one"; line(["Daily School Support runs up to Class 7, so for ", cls.text, " we suggest ", "One-on-One Tuition", ", at ", "₹350", " an hour for each subject."]); }
+    else if (way === "daily") line(["Then ", "Daily School Support", " fits: at least 20 days of classes a month, with homework help and doubts cleared, for ", band === "lower" ? "₹3000" : "₹4500", " a month."]);
+    else if (way === "group") line(["Then ", "Special Group Tuition", " fits: 8 classes a month with 2 to 4 students in the group, for ", "₹1500", " per student."]);
+    else if (all) line(["Then ", "One-on-One Tuition", " fits. It is ", "₹350", " an hour for each subject, 10 hours a month, with a ", "fee concession", " when you take several."]);
+    else line(["Then ", "One-on-One Tuition", " fits. It is ", "₹350", " an hour, 10 hours a month, so one subject comes to ", "₹3500", " a month."]);
+    reply.animate?.([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 450, easing: "cubic-bezier(.2,.8,.2,1)" });
+    document.dispatchEvent(new CustomEvent("ask", { detail: { class: get("class").value, course, message: `${get("board").value}, needs help with ${get("subject").value}` } }));
+  };
+  say.addEventListener("change", answer);
+  setTimeout(() => document.dispatchEvent(new CustomEvent("ask", { detail: { class: "5", course: "one-on-one", message: "CBSE, needs help with maths" } })));
+  document.querySelectorAll<HTMLElement>(".more").forEach((b) => ["click", "keydown"].forEach((type) => b.addEventListener(type, (e) => {
+    if (e instanceof KeyboardEvent) { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); }
+    const x = document.getElementById(b.getAttribute("aria-controls")!)!;
+    x.hidden = !x.hidden; b.setAttribute("aria-expanded", String(!x.hidden));
+  })));
+  const quotes = [...document.querySelectorAll<HTMLElement>("#heard blockquote")]; let q = 0;
+  document.querySelector("[data-next]")!.addEventListener("click", () => { quotes[q].hidden = true; q = (q + 1) % quotes.length; quotes[q].hidden = false; });
+</script>
+<style is:global>
+  @font-face { font-family: News; src: url("../../fonts/d/newsreader.woff2"); font-weight: 300 500; font-display: swap; }
+  @font-face { font-family: NewsR; src: url("../../fonts/d/newsreader-inr.woff2"); font-weight: 300 500; unicode-range: U+20B9; }
+  :root { --night: #231734; --pale: #efe9fb; --sky: #8fd8f8; --g: clamp(1.15rem, 7vw, 8rem); }
+  body { background: var(--night); color: var(--pale); font: 400 1.2rem/1.6 NewsR, News, Georgia, serif; font-optical-sizing: auto; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  section { padding: clamp(5rem, 11vw, 10rem) var(--g); scroll-margin-top: 0; }
+  .big { font-size: clamp(2rem, 4.9vw, 4.6rem); line-height: 1.18; font-weight: 300; letter-spacing: -.022em; text-wrap: wrap; }
+  .say { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; padding-block: 1.5rem clamp(2rem, 5vw, 4rem); }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; } nav { display: flex; gap: 1.75rem; } nav a { text-decoration: none; } nav a:hover { text-decoration: underline; }
+  h1 { font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.4; margin-bottom: 1.75rem; max-width: 32em; }
+  .say select { appearance: none; field-sizing: content; max-width: 100%; background: none; border: 0; border-bottom: 2px solid; border-radius: 0; color: var(--sky); padding: 0 .02em; margin: 0; cursor: pointer; line-height: 1.05; transition: background .2s, color .2s; }
+  .say select:hover { background: var(--sky); color: var(--night); } .say option { color: #111; background: #fff; font: 1.1rem system-ui; }
+  .reply { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 4rem; align-items: end; border-top: 1px solid #ffffff40; padding-top: 1.75rem; }
+  .reply p { font-size: clamp(1.3rem, 2.1vw, 1.95rem); line-height: 1.4; max-width: 42ch; min-height: 4.2em; } .reply b { font-weight: 400; color: var(--sky); }
+  .reply a, .send a:first-child { background: var(--sky); color: var(--night); padding: .85rem 1.5rem; text-decoration: none; } .reply a:hover, .send a:first-child:hover { background: #fff; }
+  .tell { background: #cfeefc; color: var(--night); display: grid; gap: clamp(2rem, 4vw, 3.5rem); } .hint { color: #4c4360; }
+  .more { cursor: pointer; box-decoration-break: clone; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: #1c86bd; text-underline-offset: .13em; font-weight: inherit; line-height: inherit; }
+  .more:hover, .more[aria-expanded="true"] { background: var(--night); color: #cfeefc; text-decoration: none; }
+  .extra { font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.5; letter-spacing: 0; font-weight: 400; display: block; max-width: 58ch; margin: 1rem 0 1.5rem; padding-left: 1.5rem; border-left: 2px solid #1c86bd; animation: open .5s cubic-bezier(.2, .8, .2, 1); } .extra[hidden] { display: none; }
+  @keyframes open { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  .tell figure { display: grid; grid-template-columns: repeat(2, minmax(0, 15rem)); gap: 0; } .tell img { width: 100%; aspect-ratio: 3/4; object-fit: cover; } .tell figcaption { grid-column: 1/-1; margin-top: .75rem; }
+  .heard { background: #1f4a98; color: #fff; min-height: 34rem; display: grid; gap: 2.5rem; align-content: center; } .heard blockquote { animation: open .7s cubic-bezier(.2, .8, .2, 1); }
+  .heard p { font-size: clamp(1.6rem, 3.3vw, 3rem); line-height: 1.28; font-weight: 300; letter-spacing: -.015em; max-width: 32em; } .heard footer { margin-top: 1.5rem; } .heard button { justify-self: start; text-decoration: underline; text-underline-offset: .25em; min-height: 2.75rem; }
+  .fees { background: #fff; color: var(--night); } .fees dl { margin-top: 3rem; } .fees dl div { display: grid; grid-template-columns: 2fr 2fr 3fr; gap: .4rem 2rem; padding: 1.6rem 0; border-top: 1px solid var(--night); } .fees dt { font-size: 1.6rem; line-height: 1.25; } .fees b { font-weight: 400; font-size: 1.9rem; }
+  .read { background: #fff; color: var(--night); padding-top: 0; } .read a { text-decoration-color: #1c86bd; text-decoration-thickness: 2px; } .read a:hover { background: var(--night); color: #fff; } .read .big { font-size: clamp(1.7rem, 3.4vw, 3.1rem); }
+  .write { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 6rem; } .write > div { display: grid; gap: 1.5rem; align-content: start; }
+  .ask :is(input, select, textarea) { background: none; border: 0; border-bottom: 1px solid #ffffff80; padding: .3rem 0; font-size: 1.35rem; } .ask option { color: #111; } .send a + a { border: 1px solid #ffffff80; }
+  @media (max-width: 52rem) { header { flex-wrap: wrap; padding-bottom: .6rem; } nav { width: 100%; justify-content: space-between; gap: .25rem; font-size: .95rem; } nav a { padding: .5rem 0; } .reply, .write, .fees dl div { grid-template-columns: 1fr; } .big { font-size: clamp(2rem, 9.2vw, 3.4rem); } }
+</style>
